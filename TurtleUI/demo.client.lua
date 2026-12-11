@@ -15,6 +15,26 @@
 -- 1. LOAD LIBRARY
 -- ============================================================
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local function loadTurtleUI(url)
+    local ok, src = pcall(game.HttpGet, game, url)
+    if not ok or not src or src == "" then
+        error("[TurtleUI] Failed to fetch: " .. tostring(src), 0)
+    end
+
+    local fn, err = loadstring(src, "=TurtleUI")
+    if not fn then
+        error("[TurtleUI] Bundle syntax error:\n" .. tostring(err), 0)
+    end
+
+    local execOk, result = pcall(fn)
+    if not execOk then
+        error("[TurtleUI] Runtime error:\n" .. tostring(result), 0)
+    end
+
+    return result
+end
+
 local TurtleUI
 
 if ReplicatedStorage:FindFirstChild("TurtleUIBundle") then
@@ -22,9 +42,9 @@ if ReplicatedStorage:FindFirstChild("TurtleUIBundle") then
     TurtleUI = require(ReplicatedStorage.TurtleUIBundle)
 else
     -- Executor path
-    TurtleUI = loadstring(game:HttpGet(
+    TurtleUI = loadTurtleUI(
         "https://raw.githubusercontent.com/LucidSc1pt/UILibrary/main/TurtleUI/dist/TurtleUI.lua"
-    ))()
+    )
 end
 
 -- ============================================================

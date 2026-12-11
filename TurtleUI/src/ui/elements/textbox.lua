@@ -4,14 +4,17 @@ return function(Ctx)
     local Elements = Ctx.Elements or {}
     Ctx.Elements   = Elements
 
-    -- Debounce helper: panggil fn setelah delay terakhir
+    -- Debounce helper — ✅ FIXED vararg capture
     local function debounce(fn, delay)
         local lastCall = 0
         return function(...)
+            local args = table.pack(...)
             lastCall = os.clock()
             local myCall = lastCall
             task.delay(delay, function()
-                if lastCall == myCall then fn(...) end
+                if lastCall == myCall then
+                    fn(table.unpack(args, 1, args.n))
+                end
             end)
         end
     end
@@ -32,9 +35,8 @@ return function(Ctx)
             Name                  = "",
             ZIndex                = 12 + Ctx.zindex,
         })
-        -- Untuk multi-line, boxFrame harus auto-expand
         if option.MultiLine then
-            boxFrame.Size         = UDim2.new(1, 0, 0, 0)
+            boxFrame.Size          = UDim2.new(1, 0, 0, 0)
             boxFrame.AutomaticSize = Enum.AutomaticSize.Y
         end
 
@@ -68,7 +70,6 @@ return function(Ctx)
             Active                = false,
         })
 
-        -- Multi-line: TextBox ambil baris baru di bawah label
         local textBoxProps = {
             Parent                = boxFrame,
             BackgroundColor3      = Color3.fromRGB(53, 59, 72),
@@ -86,23 +87,21 @@ return function(Ctx)
         local TextBox
 
         if option.MultiLine then
-            -- ── Multi-line layout ──
             BoxTitle.AnchorPoint = Vector2.new(0, 0)
             BoxTitle.Position    = UDim2.new(0, 0, 0, 0)
             BoxTitle.Size        = UDim2.new(1, 0, 0, 20)
             BoxTitle.TextWrapped = false
 
             TextBox = Create("TextBox", textBoxProps)
-            TextBox.AnchorPoint    = Vector2.new(0, 0)
-            TextBox.Position       = UDim2.new(0, 0, 0, 22)
-            TextBox.Size           = UDim2.new(1, 0, 0, option.Lines and (option.Lines * 20) or 60)
-            TextBox.MultiLine      = true
-            TextBox.TextWrapped    = true
-            TextBox.TextXAlignment = Enum.TextXAlignment.Left
-            TextBox.TextYAlignment = Enum.TextYAlignment.Top
-            TextBox.ClearTextOnFocus = false   -- multi-line tidak clear saat focus
+            TextBox.AnchorPoint      = Vector2.new(0, 0)
+            TextBox.Position         = UDim2.new(0, 0, 0, 22)
+            TextBox.Size             = UDim2.new(1, 0, 0, option.Lines and (option.Lines * 20) or 60)
+            TextBox.MultiLine        = true
+            TextBox.TextWrapped      = true
+            TextBox.TextXAlignment   = Enum.TextXAlignment.Left
+            TextBox.TextYAlignment   = Enum.TextYAlignment.Top
+            TextBox.ClearTextOnFocus = false
         else
-            -- ── Single-line layout (existing) ──
             TextBox = Create("TextBox", textBoxProps)
             TextBox.AnchorPoint = Vector2.new(1, 0.5)
             TextBox.Position    = UDim2.new(1, 0, 0.5, 0)
@@ -112,13 +111,10 @@ return function(Ctx)
 
         Ctx.Lock.attach(option, boxFrameParent, option)
 
-        -- ── Internal: apply text with filters ──
         local function applyText(raw)
             local text = raw or ""
-
             if option.NumericOnly then
                 text = text:gsub("[^%d%-%.]", "")
-                -- cegah multiple '.' dan '-' di posisi salah
                 local seenDot, seenMinus = false, false
                 local clean = {}
                 for i = 1, #text do
@@ -133,15 +129,12 @@ return function(Ctx)
                 end
                 text = table.concat(clean)
             end
-
             if option.TextLimit and #text > option.TextLimit then
                 text = text:sub(1, option.TextLimit)
             end
-
             return text
         end
 
-        -- ── SetValue (programmatic) ──
         function option:SetValue(value)
             if option._isLocked and option:_isLocked() then return end
             local text = applyText(tostring(value or ""))
@@ -166,7 +159,6 @@ return function(Ctx)
             return TextBox.Text
         end
 
-        -- ── OnChange: real-time, debounced ──
         if type(option.OnChange) == "function" then
             local debounceDelay = option.OnChangeDebounce or 0.15
 
@@ -182,18 +174,15 @@ return function(Ctx)
             local debouncedChange = debounce(fireChange, debounceDelay)
 
             Ctx.SafeConnect(TextBox:GetPropertyChangedSignal("Text"), function()
-                -- apply filter real-time
                 local filtered = applyText(TextBox.Text)
                 if filtered ~= TextBox.Text then
                     TextBox.Text = filtered
-                    -- GetPropertyChangedSignal akan fire lagi, tapi filter idempotent
                     return
                 end
                 debouncedChange()
             end)
         end
 
-        -- ── OnSubmit: existing (FocusLost) + Enter support di single-line ──
         Ctx.SafeConnect(TextBox.FocusLost, function(enterPressed)
             local finalText = applyText(TextBox.Text)
             if finalText ~= TextBox.Text then
