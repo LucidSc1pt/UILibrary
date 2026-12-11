@@ -610,7 +610,7 @@ local function registerFlag(config, controller)
     library.Elements[config.Flag] = controller or config
     library.Flags[config.Flag] = config.Default
 end
-
+---
 local function checkCustomApiUrl(key, apiUrl, serviceId, hwid)
 	local url = apiUrl
 	url = string.gsub(url, "{key}", HttpService:UrlEncode(key))
@@ -1438,7 +1438,7 @@ local function uiKeybind(key, ui)
 		end
 	end)
 end
-
+---
 local function createKeyWindow(keySettings, folderName, onSuccess, onCancel)
 	keySettings = keySettings or {}
 	local fileName = keySettings.FileName or "SavedKey.txt"
@@ -1744,7 +1744,7 @@ local function makeGroupUI(option, parentContainer)
 
 	return option, contentHolder
 end
-
+---
 local function makeColumnsUI(option, parentContainer)
 	local columnsFrame = Instance.new("Frame")
 	columnsFrame.Name = "ColumnsHolder"
@@ -2174,7 +2174,7 @@ function makeBox(option, parent)
 	option.Instance = boxFrameParent
 	return option
 end
-
+---
 function makeSlider(option, parent)
 	local offset = 70
 	local defaultAlpha = (option.Default - option.Min) / (option.Max - option.Min)
@@ -2750,7 +2750,7 @@ local function makeDropdown(option, parentContainer)
 	option.Instance = droFrameParent
 	return option
 end
-
+---
 local function makeColorPicker(option, parentContainer)
 	local colFrameParent = Create("Frame", {
 		Parent = parentContainer,
@@ -3331,7 +3331,7 @@ local function makeElementDivider(option, parentContainer)
 	option.Instance = divFrameParent
 	return option
 end
-
+---
 local function injectElements(targetContainer, parentUI, winConfig)
 	function targetContainer:AddButton(config)
 		config = type(config) == "table" and config or {}

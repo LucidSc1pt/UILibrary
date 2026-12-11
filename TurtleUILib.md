@@ -12,8 +12,8 @@ Gunakan *script* berikut untuk memuat library ke dalam proyek kamu:
 local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/LucidSc1pt/UILibrary/refs/heads/main/TurtleUIModded.luau"))()
 ```
 📑 Table of Contents
- * [Creating a Window](#creatingawindow)
- * [UI Components](#uicomponents)
+ * [Creating a Window](#creating-a-window)
+ * [UI Components](#ui-components)
    * Button
    * Toggle
    * Slider
@@ -24,11 +24,11 @@ local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Lucid
  * Utilities
    * Notification
    * Destroy UI
- * Change Log
+ * [Change Log](#changelog)
 
 
 
-### 🪟 Creating a Window
+##Creating-a-Window
 Membuat jendela UI utama.
 ```luau
 local Window = library:Window({
@@ -45,7 +45,7 @@ local Window = library:Window({
 | MultiWindow | boolean | Optional | Mengatur banyaknya window dalam satu script |
 | Position | UDim2 | Optional | Posisi awal jendela di layar |
 
-## 🧩 UI Components
+## UI-Components
 ### Button
 Membuat tombol interaktif biasa.
 ```luau
@@ -236,7 +236,7 @@ Menghapus seluruh antarmuka Window GUI dari memori.
 Window:Destroy()
 ```
 
-# 📜 Change Log
+# ChangeLog
 [September 17, 2026]
 * Added: Pengaturan Image pada Notification.
 * Added: Pengaturan Floating pada komponen Dropdown dan Color Picker.

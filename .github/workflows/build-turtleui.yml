@@ -1,0 +1,50 @@
+name: Build TurtleUI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TurtleUI/src/**"
+      - "TurtleUI/build.lua"
+      - ".github/workflows/build-turtleui.yml"
+  pull_request:
+    paths:
+      - "TurtleUI/src/**"
+      - "TurtleUI/build.lua"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Lua
+        uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: "5.4"
+
+      - name: Run build
+        working-directory: TurtleUI
+        run: lua build.lua
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurtleUI-dist
+          path: TurtleUI/dist/TurtleUI.lua
+          if-no-files-found: error
+
+      # Auto-commit dist hanya di push ke main (bukan PR)
+      - name: Commit dist
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "ci: rebuild TurtleUI dist"
+          file_pattern: "TurtleUI/dist/*.lua"
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
