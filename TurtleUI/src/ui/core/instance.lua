@@ -1,13 +1,14 @@
 return function(Ctx)
-    local Instance = {}
+    -- ✅ Rename lokal jadi InstanceHelper, biar global Instance aman
+    local InstanceHelper = {}
 
-    function Instance.create(className, properties)
-        local obj = Instance.new(className)
+    function InstanceHelper.create(className, properties)
+        local obj = Instance.new(className)   -- sekarang merujuk ke global Roblox
         for k, v in next, properties or {} do
             obj[k] = v
         end
         return obj
     end
 
-    Ctx.Instance = Instance
+    Ctx.Instance = InstanceHelper
 end
