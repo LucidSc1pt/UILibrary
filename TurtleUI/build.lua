@@ -72,7 +72,12 @@ local function listModules(root)
     return files
 end
 
-local function moduleName(rel) return (rel:gsub("%.lua$", "")) end
+local function moduleName(rel)
+    local name = rel:gsub("%.lua$", "")     -- strip .lua
+    name = name:gsub("\\", "/")             -- normalize windows backslash
+    name = name:gsub("/", ".")              -- slash → dot
+    return name
+end
 
 -- ============================================================
 -- Build
@@ -100,7 +105,12 @@ parts[#parts+1] = table.concat({
     "    if __cache[name] ~= nil then return __cache[name] end",
     "    local wrapper = __factories[name]",
     "    if not wrapper then",
-    "        error('[TurtleUI] Module not found: ' .. tostring(name), 2)",
+    "        local available = {}",
+    "        for k in pairs(__factories) do table.insert(available, k) end",
+    "        table.sort(available)",
+    "        error('[TurtleUI] Module not found: \"' .. tostring(name) ..",
+    "              '\"\\nAvailable modules (' .. #available .. '):\\n  ' ..",
+    "              table.concat(available, '\\n  '), 2)",
     "    end",
     "    local ok, factory = pcall(wrapper)",
     "    if not ok then",

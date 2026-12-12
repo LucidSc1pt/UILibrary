@@ -34,7 +34,7 @@ UI Library modular untuk Roblox dengan dukungan multi-window, multi-theme, key s
 
 ```lua
 local TurtleUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/USER/UILibrary/main/TurtleUI/dist/TurtleUI.lua"
+    "https://raw.githubusercontent.com/LucidSc1pt/UILibrary/main/TurtleUI/dist/TurtleUI.lua"
 ))()
 ```
 
@@ -50,7 +50,7 @@ local TurtleUI = require(game:GetService("ReplicatedStorage").TurtleUIBundle)
 ### Develop (edit source)
 
 ```bash
-git clone https://github.com/USER/UILibrary
+git clone https://github.com/LucidSc1pt/UILibrary
 cd UILibrary/TurtleUI
 lua build.lua             # rebuild dist/TurtleUI.lua
 ```
